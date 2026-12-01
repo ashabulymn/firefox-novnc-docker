@@ -1,0 +1,21 @@
+# Firefox in Docker with GUI via noVNC — Dokploy Compose service.
+# noVNC web UI: port 6080 (Dokploy domain points here)
+# Raw VNC: port 5900 (mapped to 5901 locally, not exposed via domain)
+services:
+  firefox-novnc:
+    build: .
+    container_name: firefox-novnc
+    restart: unless-stopped
+    ports:
+      - "5901:5900" # VNC
+      - "6080:6080" # noVNC web UI
+    environment:
+      - DISPLAY=:1
+      - RESOLUTION=1920x1080x24
+      - VNC_PASSWORD=${VNC_PASSWORD:-dummypass}
+    healthcheck:
+      test: ["CMD-SHELL", "netstat -tln | grep -q 6080 || exit 1"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
